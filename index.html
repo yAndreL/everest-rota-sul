@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Everest, rota sul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: documental e calmo, frases curtas; a montanha fala mais que o texto.
+   IDEA: a página se comporta como uma subida — cada tela é um acampamento da rota sul.
+   PICTURE: o Everest em ~130 mil partículas de neve; o cursor as empurra e o vento do cume as desintegra.
+   COLOUR and TYPE: noite índigo, neve azulada e o rosa do alpenglow; Archivo larga nos títulos, Archivo normal no texto.
+   LAYOUT: canvas fixo em tela cheia, capítulos à esquerda, altímetro grande embaixo; no fim, um corte em círculo revela 1953. */
+:root{color-scheme:dark;--bg:#10173a;--deep:#0a1030;--ink:#eaf0f8;--mute:#aab6d3;--glow:#ff9e8f;--snow:#f6f8fc;--rock:#1d2550}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:auto}
+body{margin:0;background:radial-gradient(120% 80% at 50% 110%,#3a2a5e 0%,var(--bg) 55%,var(--deep) 100%) fixed;color:var(--ink);font:16px/1.6 "Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#load{position:fixed;inset:auto 0 0 0;padding:16px max(5vw,16px);color:var(--mute);font-size:14px;z-index:3;transition:opacity .6s}
+nav{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px max(5vw,16px);pointer-events:none}
+nav b{font-weight:800;font-variation-settings:"wdth" 125;letter-spacing:.01em;pointer-events:auto}
+nav a{pointer-events:auto;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid #ffffff40;border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--ink);color:var(--deep);outline:none}
+main{position:relative;z-index:2}
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(5vw,16px) clamp(96px,14vh,160px)}
+.hero h1{margin:0;font-weight:850;font-variation-settings:"wdth" 125;font-size:clamp(44px,9vw,132px);line-height:.95;letter-spacing:-.02em;text-wrap:balance;max-width:11ch}
+.hero p{max-width:44ch;color:var(--mute);margin:18px 0 0;font-size:17px}
+.hint{margin-top:22px;font-size:14px;color:var(--mute)}
+.stop{min-height:110svh;display:flex;align-items:center;padding:0 max(5vw,16px)}
+.card{max-width:400px;padding:22px 24px;border-radius:6px;background:#0a103099;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff1a}
+.card h2{margin:0 0 6px;font-weight:800;font-variation-settings:"wdth" 118;font-size:clamp(26px,3.2vw,36px);line-height:1.05;text-wrap:balance;clip-path:inset(0 100% 0 0);transition:clip-path .9s cubic-bezier(.7,0,.2,1)}
+.stop.on .card h2{clip-path:inset(0 0 0 0)}
+.card .alt{font-size:15px;color:var(--glow);font-variant-numeric:tabular-nums;margin:0 0 10px}
+.card p{margin:0;color:#d5ddef}
+#hud{position:fixed;right:max(5vw,16px);bottom:clamp(18px,4vh,40px);z-index:3;text-align:right;pointer-events:none;transition:opacity .5s}
+#alt{font-weight:850;font-variation-settings:"wdth" 125;font-size:clamp(40px,7vw,96px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#alt small{font-size:.38em;font-weight:500;margin-left:.15em}
+.o2{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}
+.o2 i{display:block;width:clamp(90px,14vw,180px);height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.o2 i b{display:block;height:100%;width:50%;background:var(--glow);transition:width .2s}
+#reveal{position:relative;z-index:2;height:220svh}
+#reveal .pin{position:sticky;top:0;height:100svh;overflow:hidden}
+#veil{position:absolute;inset:0;background:var(--snow);color:#121a3f;clip-path:circle(0% at 70% 40%);display:flex;align-items:center;padding:0 max(5vw,16px)}
+#veil .in{max-width:1100px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:end}
+#veil .yr{font-weight:900;font-variation-settings:"wdth" 125;font-size:clamp(84px,17vw,240px);line-height:.85;letter-spacing:-.04em;color:#1b2456}
+#veil h2{margin:0 0 12px;font-size:clamp(26px,3vw,38px);line-height:1.08;font-weight:800;font-variation-settings:"wdth" 112;text-wrap:balance}
+#veil p{margin:0 0 12px;max-width:52ch;color:#3a4366}
+.band{position:relative;z-index:2;background:var(--deep);padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.band h2{margin:0 0 8px;font-size:clamp(26px,3vw,36px);font-weight:800;font-variation-settings:"wdth" 112;line-height:1.1}
+.band>p{max-width:62ch;color:var(--mute);margin:0 0 28px}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1px;background:#ffffff1f;border:1px solid #ffffff1f;max-width:1240px}
+.fx div{background:var(--deep);padding:20px 22px}
+.fx h3{margin:0 0 4px;font-size:18px;font-weight:700}
+.fx p{margin:0;color:var(--mute);font-size:15px}
+.fx a{color:var(--glow);text-underline-offset:3px}
+footer{position:relative;z-index:2;background:var(--deep);padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px;border-top:1px solid #ffffff1a}
+@media(max-width:700px){
+  .stop{align-items:flex-end;padding-bottom:22svh}
+  .card{max-width:none}
+  #veil .in{grid-template-columns:minmax(0,1fr)}
+  #hud{left:max(5vw,16px);right:auto;text-align:left;top:64px;bottom:auto}
+  .o2{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.card h2{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="load">Carregando a montanha…</div>
+<nav><b>Sagarmatha</b><a href="#efeitos">Como foi feito</a></nav>
+<div id="hud" aria-live="off"><div id="alt">5.364<small>m</small></div><div class="o2"><span id="o2t">oxigênio ≈ 50% do nível do mar</span><i><b id="o2b"></b></i></div></div>
+
+<main>
+  <section class="hero">
+    <h1>Everest, pela rota sul</h1>
+    <p>Do acampamento-base no Nepal ao ponto mais alto da Terra: 3.485 metros de subida, contados acampamento por acampamento.</p>
+    <div class="hint">Role para subir. Passe o cursor sobre a neve.</div>
+  </section>
+  <div id="stops"></div>
+</main>
+
+<section id="reveal"><div class="pin"><div id="veil"><div class="in">
+  <div class="yr">1953</div>
+  <div>
+    <h2>29 de maio, 11h30: a primeira subida confirmada</h2>
+    <p>Edmund Hillary, da Nova Zelândia, e Tenzing Norgay, sherpa do Nepal, chegaram ao cume pela mesma rota sul desta página, como parte da expedição britânica liderada por John Hunt.</p>
+    <p>Ficaram cerca de quinze minutos lá em cima. Tenzing deixou oferendas na neve; Hillary fotografou o companheiro com as bandeiras erguidas.</p>
+  </div>
+</div></div></div></section>
+
+<section class="band" id="efeitos">
+  <h2>Como foi feito</h2>
+  <p>Três dos efeitos do vídeo "10 efeitos de site que não têm cara de IA", adaptados ao Everest com Three.js (WebGL) e GSAP ScrollTrigger.</p>
+  <div class="fx">
+    <div><h3>Particle disintegration</h3><p>A montanha é um relevo procedural desenhado com cerca de 130 mil partículas. No cume, o vento leva a neve embora como a pluma real do Everest. Referência: <a href="https://www.igloo.inc">igloo.inc</a>.</p></div>
+    <div><h3>3D page flythrough</h3><p>O scroll move a câmera pela rota, de acampamento em acampamento, em vez de rolar a página. Referência: Shopify Editions.</p></div>
+    <div><h3>Clip-path reveal</h3><p>Os títulos se abrem com um recorte, e a tela de 1953 entra por um círculo que cresce com o scroll.</p></div>
+    <div><h3>Bônus: o cursor empurra</h3><p>As partículas fogem do ponteiro, como os objetos do Lusion reagem ao clique. Referência: <a href="https://lusion.co">lusion.co</a>.</p></div>
+  </div>
+</section>
+<footer>Altitudes aproximadas da rota sul; altura do cume pela medição conjunta de Nepal e China, 2020. Oxigênio estimado pela fórmula barométrica padrão.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const STOPS=[
+ {n:'Acampamento-base',a:5364,xz:[-0.78,0.9],t:'Uma cidade de barracas sobre a geleira do Khumbu. Aqui se passam semanas subindo e descendo para o corpo se acostumar ao ar rarefeito.'},
+ {n:'Cascata de gelo do Khumbu',a:5700,xz:[-0.58,0.66],t:'A geleira despenca em blocos de gelo do tamanho de prédios. As escadas sobre as fendas são cruzadas de madrugada, antes do sol amolecer o gelo.'},
+ {n:'Campo 1',a:6065,xz:[-0.42,0.5],t:'A entrada do Circo Oeste, o vale entre o Everest e o Nuptse. De dia, o sol refletido na neve deixa o vale quente; à noite, tudo congela.'},
+ {n:'Campo 2',a:6400,xz:[-0.22,0.44],t:'O acampamento-base avançado, ao pé da face do Lhotse. Daqui já se vê o caminho inteiro até o Colo Sul.'},
+ {n:'Campo 3',a:7160,xz:[0.02,0.5],t:'Plataformas cavadas no gelo inclinado da face do Lhotse, presas por cordas fixas. A maioria das equipes começa a usar oxigênio engarrafado aqui ou acima.'},
+ {n:'Colo Sul, Campo 4',a:7950,xz:[0.08,0.3],t:'A sela entre o Everest e o Lhotse, varrida pelo vento. Acima dos 8.000 metros começa a zona da morte: o corpo não se recupera, só se desgasta. O ataque final sai por volta da meia-noite.'},
+ {n:'Balcony',a:8400,xz:[0.05,0.16],t:'Uma pequena plataforma na aresta sudeste, onde os escaladores trocam o cilindro de oxigênio e veem o primeiro sinal do amanhecer.'},
+ {n:'Cume Sul',a:8749,xz:[0.025,0.06],t:'Um falso cume. Dele se vê a aresta final, estreita, com a face do Kangshung de um lado e a face sudoeste do outro.'},
+ {n:'Hillary Step',a:8790,xz:[0.012,0.028],t:'O último degrau de rocha antes do topo, batizado em homenagem a Edmund Hillary. Sua forma mudou depois do terremoto de 2015.'},
+ {n:'Cume',a:8848.86,xz:[0,0],t:'8.848,86 metros, segundo a medição feita em conjunto por Nepal e China em 2020. O ar tem cerca de um terço do oxigênio do nível do mar.'}
+];
+const fmt=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:v%1?2:0,minimumFractionDigits:v%1?2:0});
+document.getElementById('stops').innerHTML=STOPS.map((s,i)=>`<section class="stop" data-i="${i}"><div class="card"><h2>${s.n}</h2><p class="alt">${i==1?'≈ 5.500 a 5.900':fmt(s.a)} m</p><p>${s.t}</p></div></section>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const altEl=document.getElementById('alt'),o2t=document.getElementById('o2t'),o2b=document.getElementById('o2b'),hud=document.getElementById('hud');
+const o2=h=>Math.pow(1-2.25577e-5*h,5.25588);
+function setHud(h){altEl.innerHTML=fmt(Math.round(h))+'<small>m</small>';const p=o2(h);o2t.textContent='oxigênio ≈ '+Math.round(p*100)+'% do nível do mar';o2b.style.width=(p*100).toFixed(1)+'%'}
+
+if(!window.THREE){document.getElementById('load').textContent='Não foi possível carregar o WebGL. O texto da rota continua abaixo.';}
+else{
+/* ---------- relevo procedural ---------- */
+const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
+const vnoise=(x,z)=>{const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);
+ const a=hash(xi,zi),b=hash(xi+1,zi),c=hash(xi,zi+1),d=hash(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const ridged=(x,z)=>{let s=0,f=2.2,amp=.5;for(let o=0;o<5;o++){s+=amp*(1-Math.abs(vnoise(x*f,z*f)*2-1));f*=2.03;amp*=.5}return s};
+const PEAKS=[{x:0,z:0,h:1,s:.95,r:0},{x:.16,z:.62,h:.93,s:.55,r:1.1},{x:-.3,z:.78,h:.82,s:.5,r:.4},{x:.7,z:-.35,h:.55,s:.5,r:2}];
+function H(x,z){let m=0;for(const p of PEAKS){const dx=x-p.x,dz=z-p.z,th=Math.atan2(dz,dx)+p.r;
+ const rid=Math.pow(Math.abs(Math.cos(1.5*th)),5);const d=Math.hypot(dx,dz)*(1-.22*rid);
+ const v=p.h*Math.pow(Math.max(0,1-d/p.s),1.55);if(v>m)m=v}
+ const valley=.06*Math.max(0,1-Math.hypot(x,z)/1.6);
+ return m*(.78+.34*ridged(x+3,z+7))+valley*ridged(x*.6,z*.6)}
+const SX=4.2,SY=2.6;
+
+const N=reduce?240:360,cnt=N*N;
+const pos=new Float32Array(cnt*3),rnd=new Float32Array(cnt);
+let k=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+ const x=(i+Math.random())/N*2-1,z=(j+Math.random())/N*2-1;
+ pos[k*3]=x*SX;pos[k*3+1]=H(x,z)*SY;pos[k*3+2]=z*SX;rnd[k]=Math.random();k++}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aR',new THREE.BufferAttribute(rnd,1));
+
+const U={uTime:{value:0},uBlow:{value:0},uMouse:{value:new THREE.Vector2(9,9)},uAsp:{value:1},uPR:{value:Math.min(devicePixelRatio,2)},uGlow:{value:0},uSize:{value:5}};
+const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+vertexShader:`uniform float uTime,uBlow,uAsp,uPR,uGlow,uSize;uniform vec2 uMouse;attribute float aR;varying vec3 vC;varying float vA;
+void main(){vec3 p=position;float hN=p.y/${SY.toFixed(2)};
+ float plume=smoothstep(.8,1.,hN)*(.25+.75*uBlow);
+ float cyc=fract(uTime*.05+aR*7.);
+ float b=uBlow*smoothstep(.3,.95,hN+aR*.25)*(.6+aR)+plume*cyc;
+ p.x+=b*(2.8+aR*3.5);p.y+=b*(.25+.35*sin(aR*40.+uTime*.6));p.z+=b*.7*cos(aR*31.+uTime*.3);
+ vec4 mv=modelViewMatrix*vec4(p,1.);vec4 cp=projectionMatrix*mv;
+ vec2 nd=cp.xy/cp.w;vec2 d=nd-uMouse;d.x*=uAsp;float l=length(d);float f=smoothstep(.22,0.,l);
+ nd+=normalize(d+1e-5)*f*.07*(.4+aR)*vec2(1./uAsp,1.);cp.xy=nd*cp.w;gl_Position=cp;
+ gl_PointSize=uSize*uPR*(.6+aR*.8)/max(.4,-mv.z)*(1.+f*.8);
+ vec3 rock=vec3(.2,.25,.48),snow=vec3(.9,.94,1.),glow=vec3(1.,.62,.56);
+ vec3 c=mix(rock,snow,smoothstep(.28,.55,hN+(aR-.5)*.18));
+ c=mix(c,glow,uGlow*smoothstep(.45,1.,hN)*.75);c=mix(c,vec3(1.,.8,.76),f*.6);
+ vC=c;vA=(1.-smoothstep(.8,3.,b))*(.35+.55*aR)*smoothstep(.0,.06,hN+.02);}`,
+fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float r=dot(q,q);if(r>.25)discard;gl_FragColor=vec4(vC,vA*(1.-r*3.2));}`});
+const scene=new THREE.Scene();scene.add(new THREE.Points(g,mat));
+
+/* rota sul */
+const W=s=>new THREE.Vector3(s.xz[0]*SX,H(s.xz[0],s.xz[1])*SY+.03,s.xz[1]*SX);
+const stopsW=STOPS.map(W);stopsW[9].y=SY*1.0+.03;
+const curve=new THREE.CatmullRomCurve3(stopsW);
+const RN=1400,rp=new Float32Array(RN*3),rt=new Float32Array(RN);
+for(let i=0;i<RN;i++){const t=i/(RN-1),v=curve.getPoint(t);const x=v.x/SX,z=v.z/SX;rp[i*3]=v.x;rp[i*3+1]=Math.max(v.y,H(x,z)*SY+.025);rp[i*3+2]=v.z;rt[i]=t}
+const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));rg.setAttribute('aT',new THREE.BufferAttribute(rt,1));
+const RU={uProg:{value:0},uPR:U.uPR};
+scene.add(new THREE.Points(rg,new THREE.ShaderMaterial({uniforms:RU,transparent:true,depthWrite:false,depthTest:false,
+vertexShader:`uniform float uProg,uPR;attribute float aT;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+ vA=aT<=uProg?1.:.18;gl_PointSize=(aT<=uProg?7.:4.)*uPR/max(.4,-mv.z);}`,
+fragmentShader:`varying float vA;void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25)discard;gl_FragColor=vec4(1.,.62,.56,vA);}`})));
+
+/* câmera: hero + um quadro por acampamento + final aberto */
+const KEYS=[{p:[0.6,2.7,7.4],l:[0.4,1.35,0]}];
+stopsW.forEach((v,i)=>{const s=1.9-i*.09;KEYS.push({p:[v.x-1.5*s,v.y+.9*s,v.z+2.2*s],l:[v.x*.6,v.y+.15,v.z*.6]})});
+KEYS.push({p:[-4.5,3.2,7.5],l:[1.2,1.7,0]});
+const cam=new THREE.PerspectiveCamera(45,1,.05,100);
+const ren=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,alpha:true});
+ren.setPixelRatio(U.uPR.value);
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<700?58:45;cam.updateProjectionMatrix();U.uAsp.value=w/h;U.uSize.value=w<700?4.2:5}
+size();addEventListener('resize',size);
+
+let prog=0,blow=0;
+const tp=new THREE.Vector3(),tl=new THREE.Vector3(),cp=new THREE.Vector3(...KEYS[0].p),cl=new THREE.Vector3(...KEYS[0].l);
+function target(p){const f=p*(KEYS.length-1),i=Math.min(Math.floor(f),KEYS.length-2),t=f-i,e=t*t*(3-2*t);
+ tp.fromArray(KEYS[i].p).lerp(new THREE.Vector3(...KEYS[i+1].p),e);tl.fromArray(KEYS[i].l).lerp(new THREE.Vector3(...KEYS[i+1].l),e)}
+
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.create({trigger:'main',start:'top top',endTrigger:'#reveal',end:'top top',scrub:true,onUpdate:s=>{prog=s.progress}});
+document.querySelectorAll('.stop').forEach(el=>ScrollTrigger.create({trigger:el,start:'top 70%',end:'bottom 30%',toggleClass:'on'}));
+ScrollTrigger.create({trigger:'#reveal',start:'top bottom',end:'top top',scrub:true,onUpdate:s=>{blow=s.progress}});
+gsap.to('#veil',{clipPath:'circle(150% at 70% 40%)',ease:'none',scrollTrigger:{trigger:'#reveal',start:'top top',end:'bottom bottom',scrub:true}});
+ScrollTrigger.create({trigger:'#reveal',start:'top 20%',onEnter:()=>hud.style.opacity=0,onLeaveBack:()=>hud.style.opacity=1});
+
+addEventListener('pointermove',e=>{U.uMouse.value.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1))});
+document.addEventListener('pointerleave',()=>U.uMouse.value.set(9,9));
+
+const clock=new THREE.Clock();
+function frame(){
+ const dt=Math.min(clock.getDelta(),.05);U.uTime.value+=reduce?0:dt;
+ target(prog);const k=reduce?1:1-Math.pow(.0015,dt);cp.lerp(tp,k);cl.lerp(tl,k);cam.position.copy(cp);cam.lookAt(cl);
+ const sp=Math.min(1,Math.max(0,prog*(KEYS.length-1)-1)/(STOPS.length-1));
+ RU.uProg.value+= (sp-RU.uProg.value)*k;U.uGlow.value=Math.min(1,sp*1.2);U.uBlow.value+=(blow-U.uBlow.value)*k;
+ const fi=sp*(STOPS.length-1),ii=Math.min(Math.floor(fi),STOPS.length-2);setHud(STOPS[ii].a+(STOPS[ii+1].a-STOPS[ii].a)*(fi-ii));
+ ren.render(scene,cam);requestAnimationFrame(frame)}
+frame();
+const ld=document.getElementById('load');ld.style.opacity=0;setTimeout(()=>ld.remove(),700);
+}
+}
+</script>
+</body>
+</html>
